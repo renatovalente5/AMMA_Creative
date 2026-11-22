@@ -674,6 +674,12 @@ async function pontaAPonta() {
       const t = readFileSync(join(w, '_site', 'termos', 'index.html'), 'utf8');
       return t.includes('Rua de Teste, 7, 4000-123') && t.includes('Portes grátis acima de 75€.') && !t.includes('Vila Nova de Anha') && !/\{\{/.test(t);
     }],
+    /* (22 nov 2026, o Renato) A livre resolução diz o prazo, sem empurrar o cliente para desistir: nada de
+       «sem justificação» nem «sem indicar o motivo» (o «sem demora injustificada» é da lei e pode ficar). */
+    ['os Termos e a Resolução de litígios dizem o prazo de desistência sem «sem justificação»', () => {}, 'publica', (w) => ['termos', 'resolucao-de-litigios'].every((p) => {
+      const t = readFileSync(join(w, '_site', p, 'index.html'), 'utf8');
+      return t.includes('14 dias para desistir da compra') && !/(?<!in)justifica|motivo/i.test(t);
+    })],
     ['os dados da loja que não se lêem', (w) => writeFileSync(join(w, R.FICHEIROS.definicoes), '{'), 'definicoes:ilegivel'],
     ['as categorias que não se lêem', (w) => writeFileSync(join(w, R.FICHEIROS.categorias), '['), 'categorias:ilegivel'],
     ['todos os artigos despublicados', (w) => { for (const f of readdirSync(join(w, 'data', 'produtos'))) artW(f.slice(0, -5), (a) => { a.publicado = false; })(w); }, 'publica'],

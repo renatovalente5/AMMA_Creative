@@ -63,8 +63,8 @@ escrito. Confirme com atenção: **é a partir da sua aprovação que a peça é
 
 ## Artigos personalizados: não há direito de livre resolução
 
-Nas compras a distância existe normalmente um prazo de 14 dias para devolver sem
-justificação. **Esse direito não se aplica a artigos personalizados**, por
+Nas compras a distância existe normalmente um prazo de 14 dias para desistir da
+compra. **Esse direito não se aplica a artigos personalizados**, por
 determinação da alínea c) do n.º 1 do artigo 17.º do Decreto-Lei n.º 24/2014.
 
 A razão é simples: uma peça feita com o nome de uma pessoa, ou com a fotografia
@@ -121,4 +121,4 @@ prejuízo do direito de recorrer à resolução alternativa de litígios.
 
 ---
 
-*Última actualização: 8 de Novembro de 2026.*
+*Última actualização: 22 de Novembro de 2026.*

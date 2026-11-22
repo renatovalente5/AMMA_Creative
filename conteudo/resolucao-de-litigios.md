@@ -64,7 +64,7 @@ condição para reclamar.
 
 Vale a pena repetir aqui, porque é a origem da maior parte das dúvidas: **os
 artigos personalizados não têm direito de livre resolução** — os tais 14 dias para
-devolver sem justificação. É a alínea c) do n.º 1 do artigo 17.º do Decreto-Lei
+desistir da compra. É a alínea c) do n.º 1 do artigo 17.º do Decreto-Lei
 n.º 24/2014, e a razão é que uma peça feita com o nome de uma pessoa não pode ser
 vendida a mais ninguém.
 
