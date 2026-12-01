@@ -14,7 +14,7 @@ Este site não guarda nada no seu equipamento: não usa cookies nem armazenament
 local, e por isso não tem aviso de cookies — não há nada para autorizar.
 
 O resto desta página explica isto em detalhe, porque o Regulamento Geral de
-Protecção de Dados obriga — e porque é justo que se possa confirmar.
+Proteção de Dados obriga — e porque é justo que se possa confirmar.
 
 ## Quem é responsável
 
@@ -43,7 +43,7 @@ que nos enviar:
 | Os detalhes da peça (nomes, datas, frases) | produzir o artigo | execução do contrato |
 | Fotografias que nos envie | compor a peça | execução do contrato |
 | Morada | enviar a encomenda | execução do contrato |
-| Dados de facturação | emitir a factura | obrigação legal (art. 6.º-1-c) |
+| Dados de faturação | emitir a fatura | obrigação legal (art. 6.º-1-c) |
 
 Não usamos nada disto para publicidade, e não o vendemos nem partilhamos com
 ninguém para fins comerciais.
@@ -52,7 +52,7 @@ ninguém para fins comerciais.
 
 Se nos enviar fotografias para uma peça, elas servem **só para fazer essa peça**.
 
-{{frase_fotografias}} Um «não» é uma resposta completa, que não afecta a
+{{frase_fotografias}} Um «não» é uma resposta completa, que não afeta a
 encomenda.
 
 Chegam-nos na conversa da encomenda e ficam guardadas com ela, pelo mesmo prazo:
@@ -72,7 +72,7 @@ três anos, enquanto durar a garantia (ver «Quanto tempo guardamos»).
 
 Além de nós, só quem precisa deles para a encomenda andar:
 
-- **Contabilidade**, para a facturação
+- **Contabilidade**, para a faturação
 - **Transportadora**, quando há envio — só o nome, a morada e o contacto
 - **Autoridade Tributária**, quando a lei o exige
 
@@ -117,8 +117,8 @@ quando carregar nelas.
 
 ## Alterações
 
-Se isto mudar, muda aqui, com a data actualizada em baixo.
+Se isto mudar, muda aqui, com a data atualizada em baixo.
 
 ---
 
-*Última actualização: 8 de Novembro de 2026.*
+*Última atualização: 8 de novembro de 2026.*

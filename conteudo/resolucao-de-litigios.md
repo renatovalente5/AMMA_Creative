@@ -13,11 +13,11 @@ Mande-nos mensagem por [WhatsApp](https://wa.me/{{whatsapp}}) ou pelo
 
 ## Livro de Reclamações
 
-Pode apresentar reclamação no **Livro de Reclamações electrónico**, em
+Pode apresentar reclamação no **Livro de Reclamações eletrónico**, em
 [livroreclamacoes.pt](https://www.livroreclamacoes.pt/inicio).
 
-É gratuito, fica registado, e a entidade reguladora do sector recebe-a
-directamente.
+É gratuito, fica registado, e a entidade reguladora do setor recebe-a
+diretamente.
 
 ## Entidade de resolução alternativa de litígios
 
@@ -48,7 +48,7 @@ para todo o país, o centro competente é, em regra, o da zona onde mora:
   Consumo, onde não houver centro com competência:
   [cniacc.pt](https://www.cniacc.pt/pt/)
 
-A lista actualizada está no [Portal do Consumidor](https://www.consumidor.gov.pt).
+A lista atualizada está no [Portal do Consumidor](https://www.consumidor.gov.pt).
 
 Estes centros fazem **informação, mediação, conciliação e arbitragem** de
 conflitos de consumo. O recurso a eles é gratuito ou de custo reduzido para o
@@ -75,9 +75,9 @@ do Decreto-Lei n.º 84/2021. Ver os [termos e condições](termos/).
 
 ## Autoridade de fiscalização
 
-A actividade de comércio a retalho é fiscalizada pela **ASAE — Autoridade de
+A atividade de comércio a retalho é fiscalizada pela **ASAE — Autoridade de
 Segurança Alimentar e Económica** ([asae.gov.pt](https://www.asae.gov.pt)).
 
 ---
 
-*Última actualização: Novembro de 2026.*
+*Última atualização: novembro de 2026.*

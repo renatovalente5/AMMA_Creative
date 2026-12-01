@@ -16,7 +16,7 @@ Este site é da **{{nome_comercial}}**, empresária em nome individual, com sede
 - **Instagram:** [@_ammacreative](https://www.instagram.com/_ammacreative)
 
 Estes elementos são prestados nos termos do artigo 10.º do Decreto-Lei n.º
-7/2004, que obriga quem tem um site com actividade comercial a identificar-se de
+7/2004, que obriga quem tem um site com atividade comercial a identificar-se de
 forma permanente e de acesso fácil. Para exercer a garantia, pedir informação
 sobre os seus dados ou reclamar, pode usar qualquer um destes contactos; o email
 deixa tudo escrito.
@@ -100,7 +100,7 @@ As fotografias que nos manda servem só para fazer a sua peça. Ver a
 
 ## Reclamações
 
-Tem à disposição o **Livro de Reclamações electrónico**, em
+Tem à disposição o **Livro de Reclamações eletrónico**, em
 [livroreclamacoes.pt](https://www.livroreclamacoes.pt/inicio).
 
 Em caso de litígio de consumo, pode recorrer a uma entidade de resolução
@@ -121,4 +121,4 @@ prejuízo do direito de recorrer à resolução alternativa de litígios.
 
 ---
 
-*Última actualização: 22 de Novembro de 2026.*
+*Última atualização: 22 de novembro de 2026.*
