@@ -82,6 +82,8 @@
   --h-topo: 118px;
   --h-topo-min: 76px;
 }
+/* No computador em modo escuro, o «light dark» punha a barra de deslocamento escura: fica com as cores da do modo claro. */
+@media (prefers-color-scheme: dark) { :root { scrollbar-color: #c1c1c1 #fafafa; } }
 
 @media (max-width: 760px) {
   :root { --h-topo: 88px; --h-topo-min: 64px; }
