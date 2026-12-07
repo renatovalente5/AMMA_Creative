@@ -454,6 +454,7 @@ function pagina({ pag = '', titulo, descricao, corpo, jsonld = [], og, classe = 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(cortarDescricao(descricao))}">
 <link rel="canonical" href="${canonico}">
@@ -1527,6 +1528,7 @@ function paginaParaOPainel() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
 <title>As fotografias preparam-se no painel</title>
 <meta http-equiv="refresh" content="0; url=${PAINEL}">
@@ -1854,6 +1856,7 @@ ${urls.map((p) => `  <url><loc>${abs(p)}</loc><lastmod>${hoje}</lastmod></url>`)
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Mudámos esta página</title>
 <link rel="canonical" href="${abs(para)}">
 <meta http-equiv="refresh" content="0; url=${destino}">
