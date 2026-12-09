@@ -41,7 +41,7 @@ para todo o país, o centro competente é, em regra, o da zona onde mora:
 - **CACC RAM**, Centro de Arbitragem de Conflitos de Consumo da Região Autónoma
   da Madeira: [madeira.gov.pt/cacc](https://www.madeira.gov.pt/cacc)
 - **CIMARA**, Centro de Informação, Mediação e Arbitragem de Consumo da Região
-  Açores: [ocimara.pt](https://ocimara.pt/)
+  Açores
 - **CAUAL**, Centro de Arbitragem da Universidade Autónoma de Lisboa:
   [arbitragem.autonoma.pt](https://arbitragem.autonoma.pt/)
 - **CNIACC**, Centro Nacional de Informação e Arbitragem de Conflitos de
@@ -80,4 +80,4 @@ Segurança Alimentar e Económica** ([asae.gov.pt](https://www.asae.gov.pt)).
 
 ---
 
-*Última atualização: novembro de 2026.*
+*Última atualização: dezembro de 2026.*
