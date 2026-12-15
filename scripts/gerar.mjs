@@ -1711,13 +1711,13 @@ function main() {
       });
     }).filter((l) => l !== null).join('\n');
     /* Os blocos de HTML da política de privacidade, da biblioteca: os
-       destinatários reais dos dados — o alojamento (GitHub Pages), o DNS
-       (Cloudflare), o email (Gmail) e o WhatsApp e o Instagram (Meta), com a
+       destinatários reais dos dados — o alojamento e o DNS (Cloudflare), o
+       email (Gmail) e o WhatsApp e o Instagram (Meta), com a
        base de cada transferência para fora da UE — e os direitos, com o email
        e o prazo de um mês. Sem email não há direitosHtml(): fica a lista dos
        direitos da biblioteca com os contactos de sempre. */
     const BLOCOS = {
-      destinatarios: destinatariosHtml({ alojamento: 'github-pages', dns: 'cloudflare', email: 'google', whatsapp: true, instagram: true }, { formato: 'lista' }),
+      destinatarios: destinatariosHtml({ alojamento: 'cloudflare', dns: 'cloudflare', email: 'google', whatsapp: true, instagram: true }, { formato: 'lista' }),
       direitos: EMAIL_REAL ? direitosHtml({ email: EMAIL_REAL }) : `<div class="direitos" lang="pt">
 <p>Pode exercer os seus direitos por mensagem, pelos contactos acima. Respondemos no prazo de um mês (RGPD, art. 12.º, n.º 3).</p>
 <ul>
