@@ -7,7 +7,7 @@ descricao: O que a AMMA Creative faz com os seus dados. Este site não tem anal�
 
 Este site **não tem Google Analytics, não tem píxeis de publicidade e não tem
 botões de redes sociais que o sigam**. Não há analítica: não sabemos quem o
-visita. O alojamento do site (GitHub Pages) regista, como qualquer servidor, o
+visita. O alojamento do site (Cloudflare) regista, como qualquer servidor, o
 endereço IP de quem pede as páginas — ver «A quem damos».
 
 Este site não guarda nada no seu equipamento: não usa cookies nem armazenamento
@@ -121,4 +121,4 @@ Se isto mudar, muda aqui, com a data atualizada em baixo.
 
 ---
 
-*Última atualização: 8 de novembro de 2026.*
+*Última atualização: 15 de dezembro de 2026.*
