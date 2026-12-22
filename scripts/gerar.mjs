@@ -1849,6 +1849,7 @@ ${urls.map((p) => `  <url><loc>${abs(p)}</loc><lastmod>${hoje}</lastmod></url>`)
       aEscrever.push([de, para]);
     }
   }
+  /* A visita conta-se aqui, antes do salto: a página nova já só veria este site como origem. */
   for (const [de, para] of aEscrever) {
     const destino = u(para);
     escrever(`${de}index.html`, `<!doctype html>
@@ -1866,7 +1867,8 @@ a{color:#602601}</style>
 </head>
 <body>
 <p>Este artigo mudou de sítio.<br><a href="${destino}">Continuar para a página nova</a></p>
-<script>location.replace(${JSON.stringify(destino)});</script>
+<script>try { if (!navigator.webdriver) navigator.sendBeacon('/visita', JSON.stringify({ c: location.pathname, o: document.referrer ? new URL(document.referrer).hostname : '' })); } catch (e) {}
+location.replace(${JSON.stringify(destino)});</script>
 </body>
 </html>
 `);

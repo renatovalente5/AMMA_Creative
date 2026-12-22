@@ -1,13 +1,15 @@
 ---
 titulo: Privacidade e cookies
-descricao: O que a AMMA Creative faz com os seus dados. Este site não tem analítica nem publicidade, e não guarda nada no seu equipamento.
+descricao: O que a AMMA Creative faz com os seus dados. Este site não tem publicidade nem cookies, e não guarda nada no seu equipamento.
 ---
 
 ## O curto
 
 Este site **não tem Google Analytics, não tem píxeis de publicidade e não tem
-botões de redes sociais que o sigam**. Não há analítica: não sabemos quem o
-visita. O alojamento do site (Cloudflare) regista, como qualquer servidor, o
+botões de redes sociais que o sigam**. Contamos as páginas vistas, para saber
+quantas visitas o site tem, mas não sabemos quem o visita: não guardamos o
+endereço IP, só a página, de onde veio a visita (por exemplo, do Google) e o
+país. O alojamento do site (Cloudflare) regista, como qualquer servidor, o
 endereço IP de quem pede as páginas — ver «A quem damos».
 
 Este site não guarda nada no seu equipamento: não usa cookies nem armazenamento
@@ -32,7 +34,8 @@ Também pode falar connosco por [WhatsApp](https://wa.me/{{whatsapp}}) ou pelo
 
 **Pelo site: nenhum.** Não há formulários, não há registo, não há subscrição de
 newsletter. Navegar aqui não deixa nome, endereço de email nem qualquer outro
-dado connosco.
+dado seu connosco: só entra na contagem das visitas (interesse legítimo,
+art. 6.º-1-f).
 
 **Quando nos contacta**, por WhatsApp, por Instagram ou por email, recebemos o
 que nos enviar:
@@ -95,8 +98,9 @@ Os direitos que o RGPD lhe dá sobre os seus dados, e como os exercer:
 
 ## Cookies
 
-Este site **não usa cookies** nem guarda nada no seu browser. Não há analítica,
-não há publicidade, não há perfis — e por isso também não há aviso de cookies.
+Este site **não usa cookies** nem guarda nada no seu browser, nem para contar as
+visitas. Não há publicidade, não há perfis — e por isso também não há aviso de
+cookies.
 
 Até Outubro de 2026 a página de contactos tinha um mapa do Google, que só
 carregava com autorização, e o site lembrava essa resposta no seu browser
@@ -121,4 +125,4 @@ Se isto mudar, muda aqui, com a data atualizada em baixo.
 
 ---
 
-*Última atualização: 15 de dezembro de 2026.*
+*Última atualização: 22 de dezembro de 2026.*
