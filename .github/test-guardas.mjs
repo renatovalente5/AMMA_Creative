@@ -722,6 +722,12 @@ async function pontaAPonta() {
     ['a frase dos portes com ponto final', defW((d) => { d.textos.portes = 'Portes grátis acima de 60€.'; }), 'publica', (w) => {
       const i = readFileSync(join(w, '_site', 'index.html'), 'utf8'); return i.includes('lembranças. Portes grátis acima de 60€."') && readFileSync(join(w, '_site', 'termos', 'index.html'), 'utf8').includes('<strong>Portes grátis acima de 60€.</strong>');
     }],
+    /* O Instagram muda-se num sítio só (dez 2026: nas páginas legais estava escrito à mão, e ficava o antigo). */
+    ['outro Instagram', defW((d) => { d.contactos.instagram = 'https://www.instagram.com/amma.de_ensaio'; }), 'publica', (w) => {
+      const s = join(w, '_site'); const paginas = readdirSync(s, { recursive: true }).map(String).filter((f) => f.endsWith('.html')).map((f) => readFileSync(join(s, f), 'utf8'));
+      return paginas.length > 50 && !paginas.some((h) => h.includes('_ammacreative')) && ['termos', 'privacidade', 'resolucao-de-litigios'].every((x) => readFileSync(join(s, x, 'index.html'), 'utf8').replace(/<footer[\s\S]*$/, '').split('<main')[1].includes('href="https://www.instagram.com/amma.de_ensaio"'));
+    }],
+    ['sem Instagram (só à mão)', defW((d) => { delete d.contactos.instagram; }), 'publica'],
     ['a frase dos portes só com pontos', defW((d) => { d.textos.portes = '...'; }), 'publica'],
     ['a assinatura e o reclamo vazios não deixam parágrafos vazios', defW((d) => { d.empresa.assinatura = ' '; d.textos.reclamo = ''; }), 'publica', (w) => ['', 'sobre'].every((p) => !/<p class="(?:sobre-linha|pe__reclamo)">\s*<\/p>/.test(readFileSync(join(w, '_site', p, 'index.html'), 'utf8')))],
     /* (22 nov 2026, o Renato) A livre resolução diz o prazo, sem empurrar o cliente para desistir: nada de

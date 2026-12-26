@@ -28,7 +28,7 @@ A **{{nome_comercial}}**, empresária em nome individual, com sede em
 - **Email para assuntos de dados pessoais:** [{{email?}}](mailto:{{email?}})
 
 Também pode falar connosco por [WhatsApp](https://wa.me/{{whatsapp}}) ou pelo
-[Instagram](https://www.instagram.com/_ammacreative).
+[Instagram]({{instagram}}).
 
 ## Que dados recolhemos
 

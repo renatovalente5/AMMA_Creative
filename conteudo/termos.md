@@ -13,7 +13,7 @@ Este site é da **{{nome_comercial}}**, empresária em nome individual, com sede
 - **Email:** [{{email?}}](mailto:{{email?}})
 - **Telefone:** {{telefone?}} *{{custo_chamada}}*
 - **WhatsApp:** [falar connosco no WhatsApp](https://wa.me/{{whatsapp}})
-- **Instagram:** [@_ammacreative](https://www.instagram.com/_ammacreative)
+- **Instagram:** [{{conta_instagram}}]({{instagram}})
 
 Estes elementos são prestados nos termos do artigo 10.º do Decreto-Lei n.º
 7/2004, que obriga quem tem um site com atividade comercial a identificar-se de

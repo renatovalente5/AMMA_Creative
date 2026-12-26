@@ -19,7 +19,7 @@ import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 /* As ocasiões vêm das regras do conteúdo, que o painel e a guarda do CI também
    usam: uma lista só (ver .github/regras.mjs). */
-import { OCASIOES, eDeTecido, porOrdemDoCatalogo } from '../.github/regras.mjs';
+import { OCASIOES, eDeTecido, porOrdemDoCatalogo, urlHttps } from '../.github/regras.mjs';
 /* AS PEÇAS LEGAIS COMUNS aos sites dos clientes (legal-comum, instalada em
    legal-comum/ por `node _ferramentas/legal-comum/instalar.mjs <repo>`; a
    versão está em .legal-comum.json). O Livro de Reclamações (discreto), os
@@ -1687,6 +1687,12 @@ function main() {
     const MARCADORES = {
       whatsapp: semMarkdown(def.contactos.whatsapp),
       telefone: semMarkdown(def.contactos.telefone_texto),
+      /* O INSTAGRAM (dez 2026): estava escrito à mão nas três páginas legais, e
+         ficava o antigo quando a dona o mudasse. Sem nenhum, ou com o que não é
+         um endereço (só escrito à mão: o painel não deixa), não pára a
+         publicação, como no resto do site. */
+      instagram: urlHttps(def.contactos.instagram) ? semMarkdown(def.contactos.instagram) : 'https://www.instagram.com/',
+      conta_instagram: semMarkdown(arrobaInstagram()),
       /* O EMAIL, O NIF E O NOME DA TITULAR (22 out 2026): até aqui o NIF e a
          titular estavam escritos à mão nos Termos como «(a indicar)», e o
          email, que já estava nos dados, não aparecia em lado nenhum. Agora
