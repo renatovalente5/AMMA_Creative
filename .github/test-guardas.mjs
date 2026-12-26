@@ -489,7 +489,11 @@ secao('o publicar.yml');
   certo(i('Conferir o conteúdo') > 0 && i('Conferir o conteúdo') < i('Preparar as fotografias') && i('Preparar as fotografias') < i('Gerar o site'), 'a guarda corre antes de tudo o que lê os dados (as fotografias e o gerador lêem a cópia neutralizada)', nomes.join(' → '));
   certo(/node \.github\/guardas\.mjs --neutralizar \. /.test(passoDoYaml('Conferir o conteúdo')), 'e é a guarda a preparar a cópia (--neutralizar .)');
   certo(!/\bgit\s+(commit|push|add)\b/.test(YAML), 'nenhum passo grava no repositório: a cópia neutralizada nunca lá chega');
-  certo(/^permissions:\n {2}contents: read$/m.test(YAML), 'o job só lê o repositório (contents: read)');
+  /* Dois jobs (14 dez 2026): só o «publicar» tem o token, e esse não vê o repositório. */
+  const job = (n) => YAML.slice(YAML.indexOf(`\n  ${n}:\n`), n === 'construir' ? YAML.indexOf('\n  publicar:\n') : undefined);
+  certo(/^permissions: \{\}$/m.test(YAML) && /\n {4}permissions:\n {6}contents: read\n {4}steps:/.test(job('construir')) && /\n {4}permissions: \{\}\n/.test(job('publicar')),
+    'o job que constrói só lê o repositório (contents: read), e o que publica não tem permissão nenhuma');
+  certo(!/secrets\./.test(job('construir')) && !/actions\/checkout@/.test(job('publicar')), 'o token da Cloudflare só existe no job que publica, que não traz o repositório');
   certo(/^on:\n(?:\s*#.*\n)*\s+push:\n\s+branches: \[main\]\n\s+workflow_dispatch:/m.test(YAML) && !/^\s+(?:paths-ignore|paths):/m.test(YAML), 'corre em todos os pushes para o main, sem paths-ignore (o painel conta com uma corrida por commit)');
   certo(!nomes.includes('Confirmar o backoffice contra os dados'), 'o passo que lia o .pages.yml saiu (as categorias e as ocasiões são das regras)');
   certo(!/node\s+\.github\/test-guardas/.test(YAML), 'esta bateria não corre no CI (afirma coisas sobre os dados de hoje)');
@@ -498,10 +502,11 @@ secao('o publicar.yml');
 /* ================================================================== */
 secao('a mesma regra no site e no painel');
 {
-  const painel = resolve(RAIZ, '..', 'amma-painel', 'estatico', 'js', 'regras.js');
-  if (existsSync(painel)) {
+  /* No painel de dez 2026 a cópia chama-se regras-do-site.js (o regras.js de lá é o que a liga ao painel); no de antes, regras.js. */
+  const painel = ['regras-do-site.js', 'regras.js'].map((n) => resolve(RAIZ, '..', 'amma-painel', 'estatico', 'js', n)).find((f) => existsSync(f));
+  if (painel) {
     const h = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
-    certo(h(painel) === h(join(RAIZ, '.github', 'regras.mjs')), 'as regras do painel são uma cópia byte a byte das do site (cp .github/regras.mjs ../amma-painel/estatico/js/regras.js)');
+    certo(h(painel) === h(join(RAIZ, '.github', 'regras.mjs')), 'as regras do painel são uma cópia byte a byte das do site (cp .github/regras.mjs ../amma-painel/estatico/js/regras-do-site.js)');
   } else console.log('  · o painel não está ao lado (~/Websites/amma-painel): não se compara');
 }
 
@@ -530,6 +535,12 @@ function passoDoYaml(nome) {
   const base = Math.min(...corpo.filter((l) => l.trim()).map(ind));
   return corpo.map((l) => l.slice(base)).join('\n') + '\n';
 }
+/** O job de um passo: «construir» ou «publicar». */
+function jobDoPasso(nome) {
+  const linhas = YAML.split('\n');
+  const i = linhas.findIndex((l) => l.trim() === `- name: ${nome}`);
+  return linhas.slice(0, i).reverse().map((l) => l.match(/^ {2}([a-z]+):$/)?.[1]).find(Boolean);
+}
 function envDoPasso(nome) {
   const linhas = YAML.split('\n');
   const ind = (l) => l.match(/^ */)[0].length;
@@ -542,7 +553,8 @@ function envDoPasso(nome) {
     if (dentro) {
       if (l.trim() && ind(l) <= indEnv) { dentro = false; continue; }
       const m = l.match(/^\s*([A-Z_]+):\s*(.*)$/);
-      if (m) out[m[1]] = m[2].replace(/^'(.*)'$/, '$1').replace(/^"(.*)"$/, '$1');
+      /* Um valor do GitHub (${{ vars.… }}) não existe aqui: vazio, como numa variável por criar. */
+      if (m) out[m[1]] = m[2].includes('${{') ? '' : m[2].replace(/^'(.*)'$/, '$1').replace(/^"(.*)"$/, '$1');
     }
   }
   return out;
@@ -572,7 +584,7 @@ async function pontaAPonta() {
     if (noGit.has(rel)) execFileSync('cp', [join(RAIZ, rel), f]); else rmSync(f);
   }
   const nomes = YAML.split('\n').map((l) => l.match(/^ {6}- name: (.+)$/)).filter(Boolean).map((m) => m[1]);
-  const PASSOS = nomes.filter((n) => !/^Instalar /.test(n) && passoDoYaml(n)).map((n) => ({ nome: n, run: passoDoYaml(n), env: envDoPasso(n) }));
+  const PASSOS = nomes.filter((n) => !/^Instalar /.test(n) && passoDoYaml(n)).map((n) => ({ nome: n, job: jobDoPasso(n), run: passoDoYaml(n), env: envDoPasso(n) }));
   certo(PASSOS.length >= 5 && PASSOS[0].nome === 'Conferir o conteúdo', `${PASSOS.length} passos: ${PASSOS.map((p) => p.nome).join(' → ')}`);
 
   const correrAsync = (cmd, args, { cwd, env }) => new Promise((res) => {
@@ -585,10 +597,14 @@ async function pontaAPonta() {
     const rt = join(w, '.rt'); mkdirSync(rt, { recursive: true });
     const env = { GITHUB_ACTIONS: 'true', RUNNER_TEMP: rt, GITHUB_STEP_SUMMARY: join(rt, 'resumo.md'), PATH: `${bin}:${process.env.PATH}` };
     const feitos = [];
+    /* O JOB QUE PUBLICA corre noutra máquina: só lhe chega o embrulho (o site.tgz), numa pasta sem mais nada. */
+    const outra = join(rt, 'publicar');
     for (const p of PASSOS) {
+      const cwd = p.job === 'publicar' ? outra : w;
+      if (p.job === 'publicar' && !existsSync(outra)) { mkdirSync(outra); execFileSync('cp', ['-c', join(w, 'site.tgz'), outra]); }
       const f = join(rt, `passo-${feitos.length}.sh`);
       writeFileSync(f, p.run);
-      const r = await correrAsync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', f], { cwd: w, env: { ...env, ...p.env } });
+      const r = await correrAsync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', f], { cwd, env: { ...env, ...p.env } });
       feitos.push({ nome: p.nome, ...r });
       if (r.status !== 0) break;
     }
@@ -656,7 +672,7 @@ async function pontaAPonta() {
     ['um artigo novo que não se lê', (w) => writeFileSync(join(w, 'data', 'produtos', 'teste-novo.json'), '{ "nome": '), 'artigo:teste-novo:ilegivel'],
     ['um artigo novo vazio ({})', (w) => writeFileSync(join(w, 'data', 'produtos', 'teste-novo.json'), '{}'), 'publica', (w) => !existsSync(join(w, '_site', 'catalogo', 'undefined'))],
     ['uma categoria do site sem nome', (w) => { const t = ler(w, R.FICHEIROS.categorias); const c = JSON.parse(t); delete c[0].nome; escrever(w, R.FICHEIROS.categorias, c, R.terminacaoDe(t)); }, 'categorias:forma'],
-    ['um ficheiro de artigo com nome estranho', (w) => writeFileSync(join(w, 'data', 'produtos', 'Teste Ç.json'), ler(w, R.ficheiroDoArtigo(S))), 'publica'],
+    ['um ficheiro de artigo com nome estranho (esconde-se só esse)', (w) => writeFileSync(join(w, 'data', 'produtos', 'Teste Ç.json'), ler(w, R.ficheiroDoArtigo(S))), 'publica', (w) => !existsSync(join(w, '_site', 'catalogo', CAT_S, 'Teste Ç')) && existsSync(join(w, ficha(CAT_S, S)))],
     ['um ficheiro com BOM', (w) => writeFileSync(join(w, R.ficheiroDoArtigo(S)), `${String.fromCharCode(0xfeff)}${ler(w, R.ficheiroDoArtigo(S))}`), `artigo:${S}:ilegivel`],
     ...['empresa', 'contactos', 'local', 'textos', 'empresa.nome_comercial', 'empresa.nif', 'contactos.whatsapp', 'local.morada', 'local.codigo_postal', 'local.localidade', 'local.concelho', 'local.pais', 'textos.sobre_texto', 'textos.portes']
       .map((c) => [`sem «${c}» nos dados da loja`, defW((d) => { const [a, b] = c.split('.'); if (b) delete d[a][b]; else delete d[a]; }), c.includes('.') ? `definicoes:${c}` : `definicoes:${c}:forma`]),
@@ -685,6 +701,14 @@ async function pontaAPonta() {
     ['todos os artigos despublicados', (w) => { for (const f of readdirSync(join(w, 'data', 'produtos'))) artW(f.slice(0, -5), (a) => { a.publicado = false; })(w); }, 'publica'],
   ];
 
+  /* O que o «Publicar na Cloudflare» leria: a configuração escrita pelo passo anterior, com a rota do site e a pasta que veio no embrulho. */
+  const publicavel = (w) => {
+    try {
+      const pasta = join(w, '.rt', 'publicar');
+      const c = JSON.parse(readFileSync(join(pasta, 'wrangler.json'), 'utf8'));
+      return c.name === 'amma-creative-site' && c.routes?.[0]?.pattern === 'ammacreative.pt/*' && c.workers_dev === false && existsSync(join(pasta, c.assets.directory, 'index.html'));
+    } catch { return false; }
+  };
   const maus = []; let i = 0; let ok = 0;
   const OPERARIOS = Math.max(2, Math.min(6, availableParallelism() - 2));
   const operario = async (n) => {
@@ -702,6 +726,7 @@ async function pontaAPonta() {
       if (quer === 'publica') {
         if (falhou) maus.push(`${descr}: parou em «${falhou.nome}»${falhou.nome === 'Conferir o conteúdo' ? ` (${pararam.join(', ')})` : ' SEM A GUARDA DIZER PORQUÊ'}: ${(falhou.err || falhou.out).trim().split('\n').slice(-3).join(' ⏎ ').slice(0, 300)}`);
         else if (caiu.length) maus.push(`${descr}: o gerador deixou cair o que a guarda deu por bom: ${caiu.join(' | ').slice(0, 300)}`);
+        else if (!publicavel(w)) maus.push(`${descr}: o embrulho chegou ao job que publica, mas a configuração da Cloudflare não ficou como devia`);
         else if (conferir && !conferir(w, gerador ? `${gerador.out}\n${gerador.err}` : '')) maus.push(`${descr}: publicou, mas o site não ficou como devia`);
         else ok++;
       } else if (!falhou || falhou.nome !== 'Conferir o conteúdo' || !pararam.includes(quer)) {

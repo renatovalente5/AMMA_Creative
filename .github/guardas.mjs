@@ -81,9 +81,16 @@ export function listarPastaEm(raiz) {
 const ORDEM = { bloqueia: 0, neutraliza: 1, avisa: 2 };
 export const ordenar = (lista) => lista.sort((a, b) => ORDEM[a.classe] - ORDEM[b.classe] || (a.lembrete ? 1 : 0) - (b.lembrete ? 1 : 0));
 
+/* UMA MORADA QUE A CLOUDFLARE NÃO SERVE (o scripts/preparar-cloudflare.sh pára com um espaço ou uma letra fora do
+   ASCII, desde 14 dez 2026) é um problema de UM artigo: esconde-se esse, e os outros publicam-se. Do painel não vem
+   (os endereços nascem do nome, sem acentos): só de um ficheiro feito à mão. */
+const SERVE_SE = /^[A-Za-z0-9._~-]+$/;
+const comAMorada = (p) => (/^artigo:.*:endereco$/.test(p.chave) && !SERVE_SE.test(p.slug)
+  ? { ...p, classe: 'neutraliza', efeito: 'esconder', mensagem: `O endereço desta página («${p.slug}») tem espaços ou letras que o site não serve: o artigo fica escondido do site. Só o Renato o pode corrigir.` } : p);
+
 export function conferir(raiz) {
   const { dados, estrutura } = lerDados(raiz);
-  const lista = ordenar([...estrutura, ...problemas(dados, { listarPasta: listarPastaEm(raiz) })]);
+  const lista = ordenar([...estrutura, ...problemas(dados, { listarPasta: listarPastaEm(raiz) }).map(comAMorada)]);
   const n = neutralizar(dados, lista);
   const efeitos = n.efeitos.map((e) => ({ ...e, descricao: descreverEfeitos(e) }));
   return { dados, lista, efeitos, ficheiros: n.ficheiros, mudou: n.mudou };

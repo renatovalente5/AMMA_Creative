@@ -1855,9 +1855,12 @@ ${urls.map((p) => `  <url><loc>${abs(p)}</loc><lastmod>${hoje}</lastmod></url>`)
      despublicado — e então também no endereço dele, que deixou de ter
      página). Sem lista para manter e sem ninguém ter de se lembrar; a lista
      REENCAMINHAR e as páginas verdadeiras ganham sempre. Fora do sitemap,
-     como as outras. */
+     como as outras. Um endereço com espaços ou letras fora do ASCII (de um
+     ficheiro feito à mão; a guarda já escondeu o artigo) não ganha nenhuma: o
+     site não o serve, e o preparar-cloudflare.sh parava a publicação. */
   const tratados = new Set(aEscrever.map(([de]) => de));
   for (const p of todos) {
+    if (!/^[A-Za-z0-9._~-]+$/.test(p.slug)) continue;
     const ficha = `catalogo/${p.categoria}/${p.slug}/`;
     const para = p.publicado !== false && existe(ficha) ? ficha : 'catalogo/';
     for (const c of categorias) {
