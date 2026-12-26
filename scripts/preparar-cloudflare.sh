@@ -20,6 +20,10 @@
 # O LIMITE: a Cloudflare lê no máximo 2000 regras estáticas no _redirects. Passar daí parava em silêncio
 # as moradas a mais; por isso o passo falha antes, com a razão. Uma morada com espaços ou letras fora do
 # ASCII também pára (a regra não a apanharia).
+#
+# AS MORADAS ANTIGAS (uma página que só reencaminha, sobretudo a de cada artigo nas outras categorias) são a
+# maior parte das regras, e crescem com os artigos vezes as categorias. Perto do limite ficam só com a regra da
+# morada certa, com a barra: cabe quase o dobro, e a dona pode continuar a criar artigos e categorias.
 set -euo pipefail
 SITE="${1:?uso: scripts/preparar-cloudflare.sh <pasta>}"
 cd "$SITE"
@@ -42,20 +46,21 @@ if [ -n "$PAGINAS" ] && [ -n "$PASTAS" ]; then
   fi
 fi
 
-{
+ANTIGAS="$({ grep -rl --include=index.html 'http-equiv="refresh"' . || true; } | sed 's|^\./||; s|/index\.html$||')"
+regras() {   # $1: as pastas que ficam só com a regra da morada com a barra
   echo "# Gerado por scripts/preparar-cloudflare.sh no CI — não editar à mão."
   echo "/ /index.html 200"
-  printf '%s\n' "$PASTAS" | while read -r pasta; do
-    [ -n "$pasta" ] || continue
-    echo "/$pasta/ /$pasta/index.html 200"
-    echo "/$pasta /$pasta/ 301"
-  done
-  printf '%s\n' "$PAGINAS" | while read -r pagina; do
-    [ -n "$pagina" ] || continue
-    echo "/$pagina /$pagina.html 200"
-  done
-} > _redirects
+  printf '%s\n' "$PASTAS" | SO_COM_BARRA="$1" awk '
+    BEGIN { n = split(ENVIRON["SO_COM_BARRA"], l, "\n"); for (i = 1; i <= n; i++) so[l[i]] = 1 }
+    $0 != "" { print "/" $0 "/ /" $0 "/index.html 200"; if (!($0 in so)) print "/" $0 " /" $0 "/ 301" }'
+  printf '%s\n' "$PAGINAS" | awk '$0 != "" { print "/" $0 " /" $0 ".html 200" }'
+}
+regras '' > _redirects
 REGRAS="$(grep -c '^/' _redirects)"
+if [ "$REGRAS" -gt 2000 ]; then
+  regras "$ANTIGAS" > _redirects
+  REGRAS="$(grep -c '^/' _redirects)"
+fi
 if [ "$REGRAS" -gt 2000 ]; then
   echo "::error title=Publicação::O _redirects tem ${REGRAS} regras e a Cloudflare só lê 2000 (scripts/preparar-cloudflare.sh)."
   exit 1

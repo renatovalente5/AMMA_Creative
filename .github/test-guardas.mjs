@@ -526,6 +526,25 @@ secao('a mesma regra no site e no painel');
 }
 
 /* ================================================================== */
+{
+  secao('as moradas do site na Cloudflare (scripts/preparar-cloudflare.sh): no máximo 2000 regras');
+  /* Uma _site de faz-de-conta: páginas a sério, e moradas antigas (cada artigo nas outras categorias) que só reencaminham. */
+  const site = (nome, paginas, antigas) => {
+    const s = join(TMP, `moradas-${nome}`); const html = (c, t) => { mkdirSync(join(s, c), { recursive: true }); writeFileSync(join(s, c, 'index.html'), t); };
+    html('', 'a'); writeFileSync(join(s, '404.html'), 'x');
+    for (let i = 0; i < paginas; i++) html(`p/${i}`, '<h1>uma página</h1>');
+    for (let i = 0; i < antigas; i++) html(`a/${i}`, '<meta http-equiv="refresh" content="0; url=/p/0/">');
+    const r = correr('bash', [join(RAIZ, 'scripts', 'preparar-cloudflare.sh'), s]);
+    const regras = r.status === 0 ? readFileSync(join(s, '_redirects'), 'utf8').split('\n').filter((l) => l.startsWith('/')) : [];
+    return { ...r, regras, tem: (l) => regras.includes(l) };
+  };
+  const poucas = site('poucas', 3, 4); const muitas = site('muitas', 60, 1200); const demais = site('demais', 60, 2000);
+  certo(poucas.regras.length === 15 && poucas.tem('/a/0 /a/0/ 301') && poucas.tem('/a/0/ /a/0/index.html 200') && poucas.tem('/p/2 /p/2/ 301'), 'longe do limite: cada morada tem a regra com a barra e a sem barra', poucas.regras.join(' | '));
+  certo(muitas.regras.length === 1321 && muitas.tem('/p/59 /p/59/ 301') && muitas.tem('/a/1199/ /a/1199/index.html 200') && !muitas.tem('/a/1199 /a/1199/ 301'), 'com regras a mais (2521): as moradas antigas ficam só com a barra, e as páginas ficam com as duas', `${muitas.status} ${muitas.regras.length} ${muitas.out.slice(0, 200)}`);
+  certo(demais.status === 1 && /tem 2121 regras e a Cloudflare só lê 2000/.test(demais.out), 'e se nem assim couberem, pára e diz porquê', demais.out.slice(0, 300));
+}
+
+/* ================================================================== */
 if (!RAPIDO) await pontaAPonta();
 rmSync(TMP, { recursive: true, force: true });
 console.log(`\nRESULTADO test-guardas passou=${passou} falhou=${falhou}`);
