@@ -29,6 +29,7 @@ import {
   VERSAO as LEGAL_VERSAO, livroReclamacoes, livroCss, validarNif, verificarIdentificacao, verificarProduto,
   destinatariosHtml, direitosHtml, DIREITOS, CNPD_URL, prazos, FRASE_REPOSITORIO_PUBLICO, FRASE_FOTOGRAFIAS, FRASE_PAGINA_META,
 } from '../legal-comum/index.mjs';
+import { assinatura } from './assinatura-r-digital.mjs';
 
 const RAIZ = dirname(dirname(fileURLToPath(import.meta.url)));
 const SAIDA = join(RAIZ, '_site');
@@ -595,6 +596,7 @@ ${corpo}
          páginas. É acesso fácil e permanente, que é o que a lei pede; não exige
          que esteja no rodapé. -->
   </div>
+  ${assinatura({ tom: 'escuro' })}
 </footer>
 
 <script src="${versao('assets/js/site.js')}" defer></script>
