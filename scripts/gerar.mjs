@@ -128,10 +128,16 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
 /* Um texto opcional dos «Textos do site» (o painel deixa-o vazio, ou nem
    está no ficheiro): '' quando não há, e a linha ou a frase não aparece. */
 const textoOpcional = (k) => (typeof def.textos?.[k] === 'string' ? def.textos[k].trim() : '');
+/* A frase dos portes sem o ponto final: nos Termos e na descrição da página
+   inicial, quem a cita põe-no. Só com pontos, fica como está. */
+const PORTES = textoOpcional('portes').replace(/[.!]+$/, '') || textoOpcional('portes');
 /* Um texto opcional num elemento: `<p class="sobre-linha">O que fazemos</p>`,
    ou nada. Os textos das páginas (TEXTOS_DAS_PAGINAS das regras) saíram do
    gerador para os dados a 26 out 2026. */
 const emTag = (k, tag, atributos = '') => (textoOpcional(k) ? `<${tag}${atributos ? ` ${atributos}` : ''}>${esc(textoOpcional(k))}</${tag}>` : '');
+/* A assinatura da loja («Artigos personalizados»), por cima do título da
+   página inicial e do «Sobre nós»; vazia, não aparece. */
+const linhaDaAssinatura = typeof def.empresa?.assinatura === 'string' && def.empresa.assinatura.trim() ? `<p class="sobre-linha">${esc(def.empresa.assinatura.trim())}</p>` : '';
 /* Uma resposta das perguntas: parágrafos separados por uma linha em branco, e
    «termos e condições» com a ligação para os termos. */
 const paragrafosDe = (t) => String(t ?? '').trim().split(/\n\s*\n/).map((x) => x.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
@@ -547,7 +553,7 @@ ${corpo}
     <div class="pe__grelha">
       <div class="pe__marca">
         <img src="${u('assets/img/logo-creme.png')}" alt="${esc(def.empresa.nome_comercial)}" width="914" height="188">
-        <p class="pe__reclamo">${esc(def.textos.reclamo)}</p>
+        ${emTag('reclamo', 'p', 'class="pe__reclamo"')}
         <div class="pe__redes">
           <a href="${esc(def.contactos.instagram)}" target="_blank" rel="noopener" aria-label="Instagram da AMMA Creative">${ic.insta}</a>
           <a href="https://wa.me/${def.contactos.whatsapp}" target="_blank" rel="noopener" aria-label="WhatsApp">${ic.zap}</a>
@@ -740,7 +746,7 @@ function paginaInicial() {
 <section class="hero">
   <div class="hero__grelha">
     <div class="hero__texto">
-      <p class="sobre-linha">${esc(def.empresa.assinatura)}</p>
+      ${linhaDaAssinatura}
       <h1 class="hero__titulo">${comRealce(def.textos.hero_titulo)}</h1>
       <p class="chamada">${esc(def.textos.hero_texto)}</p>
       <div class="hero__acoes">
@@ -815,7 +821,7 @@ function paginaInicial() {
     /* OS TÍTULOS COMEÇAM PELA MARCA, «AMMA Creative - …» (o Renato, 23 out 2026,
        como no ithos): é o que se lê primeiro no Google. */
     titulo: `${def.empresa.nome_comercial} - Artigos personalizados para bebés, mamãs e papás`,
-    descricao: `Artigos personalizados feitos à mão: bodies de convite a padrinhos, anúncios de gravidez, colares em aço gravados, t-shirts e lembranças. ${def.textos.portes}.`,
+    descricao: `Artigos personalizados feitos à mão: bodies de convite a padrinhos, anúncios de gravidez, colares em aço gravados, t-shirts e lembranças. ${PORTES}.`,
     corpo,
     jsonld: [negocioLD, {
       '@context': 'https://schema.org', '@type': 'WebSite',
@@ -1096,7 +1102,7 @@ ${relacionados.length ? `<section class="secao secao--creme">
        categoria. Um título com um erro de português vale menos do que a palavra
        que o erro trazia. */
     titulo: `${def.empresa.nome_comercial} - ${p.nome}`,
-    descricao: `${p.resumo} Personalizamos a frase, o nome e a cor. ${def.textos.portes}.`,
+    descricao: `${p.resumo} Personalizamos a frase, o nome e a cor. ${PORTES}.`,
     og: fs.length ? abs(`assets/produtos/${p.slug}/og.jpg`) : undefined,
     corpo,
     jsonld: [
@@ -1237,7 +1243,7 @@ function paginaSobre() {
          numa coluna só, à largura de leitura. -->
     <div class="editorial" style="grid-template-columns:1fr">
       <div class="editorial__texto" style="max-width:62ch">
-        <p class="sobre-linha">${esc(def.empresa.assinatura)}</p>
+        ${linhaDaAssinatura}
         <h1 class="tit-g" style="margin-bottom:1.2rem">${esc(def.textos.sobre_titulo)}</h1>
         ${def.textos.sobre_texto.split('\n\n').map((t) => `<p class="chamada">${esc(t)}</p>`).join('\n        ')}
         <div class="hero__acoes">
@@ -1435,6 +1441,15 @@ function marcarDown(md, blocos = {}) {
   fechar();
   return html;
 }
+
+/* O QUE VEM DOS DADOS DA LOJA É TEXTO, e nas páginas legais entra no meio de
+   Markdown (dez 2026: uma ligação escrita na morada ou na frase dos portes
+   virava ligação, e uma que não existe pára a publicação). Os sinais do
+   Markdown trocam-se por letras que nenhum texto usa, e voltam a ser eles no
+   HTML já feito. */
+const SINAIS_MD = '*`[]';
+const semMarkdown = (v) => String(v ?? '').replace(/[*`[\]]/g, (c) => String.fromCharCode(0xE000 + SINAIS_MD.indexOf(c)));
+const comOsSinais = (html) => html.replace(/[\uE000-\uE003]/g, (c) => SINAIS_MD[c.charCodeAt(0) - 0xE000]);
 
 /* =================================================================== main === */
 /* OS AVISOS LEGAIS DA CONSTRUÇÃO (22 out 2026, grupo 1 da auditoria legal).
@@ -1670,18 +1685,18 @@ function main() {
        Agora sai daqui. Se um marcador não tiver valor, a construção morre em
        vez de publicar um link vazio numa página legal. */
     const MARCADORES = {
-      whatsapp: def.contactos.whatsapp,
-      telefone: def.contactos.telefone_texto,
+      whatsapp: semMarkdown(def.contactos.whatsapp),
+      telefone: semMarkdown(def.contactos.telefone_texto),
       /* O EMAIL, O NIF E O NOME DA TITULAR (22 out 2026): até aqui o NIF e a
          titular estavam escritos à mão nos Termos como «(a indicar)», e o
          email, que já estava nos dados, não aparecia em lado nenhum. Agora
          saem dos dados — o NIF e a titular só quando são os verdadeiros (ver
          NIF_REAL e TITULAR_REAL), senão fica «(a indicar)», que é o que lá
          estava, e a construção avisa (avisosLegais). */
-      email: EMAIL_REAL,
+      email: semMarkdown(EMAIL_REAL),
       nif: NIF_REAL || '(a indicar)',
-      titular: TITULAR_REAL || '(a indicar)',
-      nome_comercial: def.empresa.nome_comercial,
+      titular: semMarkdown(TITULAR_REAL) || '(a indicar)',
+      nome_comercial: semMarkdown(def.empresa.nome_comercial),
       custo_chamada: CUSTO_CHAMADA,
       /* A MORADA TAMBÉM NÃO, e por uma razão que se descobriu da pior maneira:
          em Agosto de 2026 a morada foi apagada no backoffice e saiu do rodapé e
@@ -1690,11 +1705,11 @@ function main() {
          quem lê o backoffice não tem como adivinhar que há cópias.
 
          Seja para a mudar ou para a tirar, tem de haver um só sítio onde se mexe. */
-      morada: def.local.morada,
-      morada_completa: MORADA_COMPLETA,
+      morada: semMarkdown(def.local.morada),
+      morada_completa: semMarkdown(MORADA_COMPLETA),
       /* E a frase dos portes dos Termos, que a dona muda em «Textos do site»
          (21 out 2026: estava escrita à mão, e ficava a antiga). */
-      portes: typeof def.textos.portes === 'string' ? def.textos.portes.trim().replace(/[.!]+$/, '') : '',
+      portes: semMarkdown(PORTES),
       /* Os prazos e as frases da política de privacidade, da biblioteca
          legal-comum (os mesmos em todos os sites): escritos uma vez, lá. */
       prazo_contactos: prazos.pedidosDeContacto.texto,
@@ -1754,7 +1769,7 @@ ${DIREITOS.map((d) => `<li><strong>${esc(d.nome)}</strong>: ${esc(d.descricao)}<
       corpo: `<section class="secao" style="padding-top:clamp(1.5rem,4vw,2.5rem)"><div class="envolve envolve--estreito">
         ${migalhas([{ nome: 'Início', href: '' }, { nome: meta.titulo }])}
         <h1 class="tit-g" style="margin-bottom:1.5rem">${esc(meta.titulo)}</h1>
-        <article class="texto">${marcarDown(md, BLOCOS)}</article>
+        <article class="texto">${comOsSinais(marcarDown(md, BLOCOS))}</article>
       </div></section>`,
     }));
   }

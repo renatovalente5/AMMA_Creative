@@ -713,6 +713,17 @@ async function pontaAPonta() {
       const t = readFileSync(join(w, '_site', 'termos', 'index.html'), 'utf8');
       return t.includes('Rua de Teste, 7, 4000-123') && t.includes('Portes grátis acima de 75€.') && !t.includes('Vila Nova de Anha') && !/\{\{/.test(t);
     }],
+    /* O QUE ELA ESCREVE É TEXTO, também no meio do Markdown das páginas legais (dez 2026: uma ligação na morada
+       virava ligação, e uma que não existe parava a publicação). */
+    ['sinais do Markdown no nome da loja, na morada e na frase dos portes', defW((d) => { d.empresa.nome_comercial = 'AMMA [x](/nada/)'; d.local.morada = 'Rua *A* `7`, [2](/nada/)'; d.textos.portes = 'Portes *grátis* [aqui](/nada/)'; }), 'publica', (w) => {
+      const t = readFileSync(join(w, '_site', 'termos', 'index.html'), 'utf8');
+      return t.includes('<strong>AMMA [x](/nada/)</strong>') && t.includes('Rua *A* `7`, [2](/nada/), ') && t.includes('<strong>Portes *grátis* [aqui](/nada/).</strong>') && !/[\uE000-\uE003]/.test(t);
+    }],
+    ['a frase dos portes com ponto final', defW((d) => { d.textos.portes = 'Portes grátis acima de 60€.'; }), 'publica', (w) => {
+      const i = readFileSync(join(w, '_site', 'index.html'), 'utf8'); return i.includes('lembranças. Portes grátis acima de 60€."') && readFileSync(join(w, '_site', 'termos', 'index.html'), 'utf8').includes('<strong>Portes grátis acima de 60€.</strong>');
+    }],
+    ['a frase dos portes só com pontos', defW((d) => { d.textos.portes = '...'; }), 'publica'],
+    ['a assinatura e o reclamo vazios não deixam parágrafos vazios', defW((d) => { d.empresa.assinatura = ' '; d.textos.reclamo = ''; }), 'publica', (w) => ['', 'sobre'].every((p) => !/<p class="(?:sobre-linha|pe__reclamo)">\s*<\/p>/.test(readFileSync(join(w, '_site', p, 'index.html'), 'utf8')))],
     /* (22 nov 2026, o Renato) A livre resolução diz o prazo, sem empurrar o cliente para desistir: nada de
        «sem justificação» nem «sem indicar o motivo» (o «sem demora injustificada» é da lei e pode ficar). */
     ['os Termos e a Resolução de litígios dizem o prazo de desistência sem «sem justificação»', () => {}, 'publica', (w) => ['termos', 'resolucao-de-litigios'].every((p) => {
