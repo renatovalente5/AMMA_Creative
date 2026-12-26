@@ -125,4 +125,4 @@ Se isto mudar, muda aqui, com a data atualizada em baixo.
 
 ---
 
-*Última atualização: 22 de dezembro de 2026.*
+*Última atualização: 26 de dezembro de 2026.*
