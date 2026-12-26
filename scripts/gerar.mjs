@@ -19,7 +19,7 @@ import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 /* As ocasiões vêm das regras do conteúdo, que o painel e a guarda do CI também
    usam: uma lista só (ver .github/regras.mjs). */
-import { OCASIOES, eDeTecido } from '../.github/regras.mjs';
+import { OCASIOES, eDeTecido, porOrdemDoCatalogo } from '../.github/regras.mjs';
 /* AS PEÇAS LEGAIS COMUNS aos sites dos clientes (legal-comum, instalada em
    legal-comum/ por `node _ferramentas/legal-comum/instalar.mjs <repo>`; a
    versão está em .legal-comum.json). O Livro de Reclamações (discreto), os
@@ -67,11 +67,9 @@ const todos = readdirSync(join(RAIZ, 'data/produtos'))
     ...JSON.parse(readFileSync(join(RAIZ, 'data/produtos', f), 'utf8')),
     slug: f.slice(0, -5),
   }))
-  /* Pelo nome em texto: um artigo gravado sem nome (o Pages CMS apaga a chave
-     de um campo vazio) rebentava aqui, com o site inteiro, e só quando havia
-     outro artigo na mesma posição. Assim fica sem nome — e escondido, porque a
-     guarda (.github/regras.mjs) o neutraliza. */
-  .sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999) || String(a.nome ?? '').localeCompare(String(b.nome ?? ''), 'pt'));
+  /* Por categoria, pela posição e pelo nome: a mesma ordem que o painel mostra
+     (.github/regras.mjs). */
+  .sort(porOrdemDoCatalogo(categorias));
 
 const produtos = todos.filter((p) => p.publicado !== false);
 

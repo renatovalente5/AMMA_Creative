@@ -337,6 +337,8 @@ secao('cada regra, com a classe certa');
     ['uma categoria nova com tudo', (d) => { d.categorias.push({ slug: 'velas-e-aromas', nome: 'Velas e aromas', curto: 'Velas', resumo: 'Velas feitas à mão.', tecido: false }); }],
     ['um artigo numa categoria nova', (d) => { d.categorias.push({ slug: 'velas', nome: 'Velas' }); d.artigos['vela-nova'] = { nome: 'Vela nova', fotos: [PRIMEIRA_C], resumo: 'Uma vela.', texto: 'Uma vela.', categoria: 'velas', publicado: true, destaque: false, ordem: 500 }; }],
     ['as categorias por outra ordem', (d) => { d.categorias.reverse(); }],
+    ['uma categoria com um lugar no catálogo que não é o da lista', (d) => { d.categorias[0].ordem = 9; }],
+    ['as categorias sem o lugar no catálogo (arrastadas no painel)', (d) => { for (const c of d.categorias) delete c.ordem; }],
     ['um artigo novo, do painel', (d) => { d.artigos['caneca-nova'] = { nome: 'Caneca nova', fotos: [PRIMEIRA_C], resumo: 'Uma caneca.', texto: 'Uma caneca.', categoria: HOJE.artigos[C].categoria, publicado: true, destaque: false, ordem: 500 }; }],
   ];
   for (const [descr, mudar] of SIM) {
@@ -356,6 +358,19 @@ secao('cada regra, com a classe certa');
     }
   }
   certo(duplas.length === 0, `uma chave, uma classe (${classes.size} chaves vistas)`, duplas.join(' | '));
+}
+
+/* ================================================================== */
+secao('a ordem do catálogo');
+{
+  const x = (categoria, ordem, nome) => ({ categoria, ordem, nome });
+  const naOrdem = (cats, l) => [...l].sort(R.porOrdemDoCatalogo(cats)).map((a) => a.nome).join(' ');
+  const l = [x('b', 1, 'b1'), x('a', 30, 'a3'), x('a', 2, 'a2'), x('c', 0, 'c0'), x('a', 2, 'a1'), x('outra', 0, 'z')];
+  certo(naOrdem([{ slug: 'a' }, { slug: 'b' }, { slug: 'c' }], l) === 'a1 a2 a3 b1 c0 z', 'por categoria, pela ordem da lista delas; depois pela posição e pelo nome; uma que não existe fica no fim');
+  certo(naOrdem([{ slug: 'a', ordem: 2 }, { slug: 'b', ordem: 1 }, { slug: 'c', ordem: 0 }], l) === 'c0 b1 a1 a2 a3 z', 'a «ordem» de cada categoria passa à frente do lugar dela na lista');
+  certo(naOrdem([{ slug: 'a', ordem: 1 }, { slug: 'b', ordem: 0 }, { slug: 'c' }], l) === 'b1 a1 a2 a3 c0 z', 'uma categoria nova, sem «ordem», fica depois das que a têm');
+  certo(naOrdem([{ slug: 'a', ordem: 'x' }, { slug: 'b' }], [x('b', undefined, 'b'), x('a', undefined, undefined), x('a', 1, 'a')]) === 'a  b', 'uma «ordem» que não é um número não conta, e um artigo sem posição nem nome não a pára');
+  certo(naOrdem(null, l.slice(0, 2)) === 'b1 a3', 'sem categorias, pela posição');
 }
 
 /* ================================================================== */
@@ -503,7 +518,7 @@ secao('o publicar.yml');
 secao('a mesma regra no site e no painel');
 {
   /* No painel de dez 2026 a cópia chama-se regras-do-site.js (o regras.js de lá é o que a liga ao painel); no de antes, regras.js. */
-  const painel = ['regras-do-site.js', 'regras.js'].map((n) => resolve(RAIZ, '..', 'amma-painel', 'estatico', 'js', n)).find((f) => existsSync(f));
+  const painel = ['regras-do-site.js', 'regras.js'].map((n) => resolve(RAIZ, '..', process.env.PAINEL ?? 'amma-painel', 'estatico', 'js', n)).find((f) => existsSync(f));
   if (painel) {
     const h = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
     certo(h(painel) === h(join(RAIZ, '.github', 'regras.mjs')), 'as regras do painel são uma cópia byte a byte das do site (cp .github/regras.mjs ../amma-painel/estatico/js/regras-do-site.js)');
@@ -623,8 +638,16 @@ async function pontaAPonta() {
       que se aceita (opcional)] */
   const ficha = (cat, slug) => `_site/catalogo/${cat}/${slug}/index.html`;
   const CAT_S = HOJE.artigos[S].categoria;
+  /* As categorias do catálogo gerado, pela ordem em que aparecem (uma que aparecesse duas vezes estava partida ao meio); e as que se esperam. */
+  const porCategorias = (w) => [...ler(w, '_site/catalogo/index.html').matchAll(/class="prod"[^>]*data-categoria="([^"]+)"/g)].map((m) => m[1]).filter((c, i, l) => c !== l[i - 1]).join(' ');
+  const NO_SITE = new Set(Object.values(HOJE.artigos).filter((a) => a.publicado !== false).map((a) => a.categoria));
+  const lugaresDe = (cats) => cats.map((c, i) => [Number.isInteger(c.ordem) ? c.ordem : i, c.slug]).sort((a, b) => a[0] - b[0]).map(([, s]) => s).filter((s) => NO_SITE.has(s)).join(' ');
   const CASOS = [
     ['os dados de hoje (e a lista dos endereços antigos bate certo: nenhum «~» do gerador, além dos de artigos escondidos)', () => {}, 'publica', (w, g) => existsSync(join(w, ficha(CAT_S, S))) && existsSync(join(w, 'assets', 'produtos', S, 'og.jpg')) && !/^\s*~ (?!.*o artigo está despublicado)/m.test(g)],
+    /* A ORDEM DO CATÁLOGO: as categorias pelo lugar que a dona lhes deu lá; e, depois de arrastar uma no painel, pela lista. */
+    ['o catálogo tem as categorias pelo lugar de cada uma', () => {}, 'publica', (w) => porCategorias(w) === lugaresDe(HOJE.categorias)],
+    ['arrastar uma categoria no painel', (w) => { const t0 = ler(w, R.FICHEIROS.categorias); const c = JSON.parse(t0); c.push(c.shift()); for (const x of c) delete x.ordem; escrever(w, R.FICHEIROS.categorias, c, R.terminacaoDe(t0)); }, 'publica',
+      (w) => porCategorias(w) === lugaresDe([...HOJE.categorias.slice(1), HOJE.categorias[0]].map(({ ordem, ...c }) => c))],
     /* OS ENDEREÇOS ANTIGOS (a lista REENCAMINHAR do gerador) contra o que a dona
        faz no painel: mudar a categoria de um destino, criar um artigo num
        endereço antigo, mudar um artigo para um endereço antigo. Até 4 out 2026

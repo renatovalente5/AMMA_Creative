@@ -2,7 +2,8 @@
   {
     "slug": "natal",
     "nome": "Natal",
-    "curto": "Natal"
+    "curto": "Natal",
+    "ordem": 0
   },
   {
     "slug": "bodies",
@@ -12,7 +13,8 @@
     "tecido": true,
     "texto": "O body é a peça, e a frase é a sua. Anunciar a gravidez ao pai, aos avós ou ao irmão mais velho, convidar os padrinhos, marcar o primeiro dia da mãe ou a primeira Páscoa.\n\nEscreve-se o que quiser, nós compomos e imprimimos em vinil que aguenta a máquina. Vai numa caixa de madeira com os sapatinhos, se quiser assim.",
     "titulo_seo": "Bodies de bebé personalizados com frase",
-    "descricao_seo": "Bodies de bebé personalizados para anunciar a gravidez, convidar os padrinhos e marcar o primeiro dia da mãe ou do pai. Feitos à mão."
+    "descricao_seo": "Bodies de bebé personalizados para anunciar a gravidez, convidar os padrinhos e marcar o primeiro dia da mãe ou do pai. Feitos à mão.",
+    "ordem": 2
   },
   {
     "slug": "aco",
@@ -21,7 +23,8 @@
     "resumo": "Colares, pulseiras e pendentes em aço inoxidável, gravados.",
     "texto": "Aço inoxidável: não escurece, não dá alergia e vai ao banho — que é o que se quer numa peça para usar todos os dias.\n\nGravamos nomes, datas, iniciais e frases curtas. Quem tem dois filhos leva dois pendentes na mesma corrente; quem quer dar e ficar com a outra leva o par.",
     "titulo_seo": "Colares e pulseiras personalizadas em aço inoxidável",
-    "descricao_seo": "Colares com nome gravado, colares de inicial e pulseiras personalizadas em aço inoxidável. Não escurece nem dá alergia. Gravação à sua escolha."
+    "descricao_seo": "Colares com nome gravado, colares de inicial e pulseiras personalizadas em aço inoxidável. Não escurece nem dá alergia. Gravação à sua escolha.",
+    "ordem": 1
   },
   {
     "slug": "boxes",
@@ -30,7 +33,8 @@
     "resumo": "Caixa de madeira com os sapatinhos, a carta e o anúncio lá dentro. Abre-se uma vez.",
     "texto": "A caixa é de madeira, fecha com ferrolho, e leva o cartão impresso colado na tampa. Dentro vão os sapatinhos de malha e o que escolher.\n\nPara anunciar a gravidez e para convidar os padrinhos. O que muda é o texto do cartão, que é seu.",
     "titulo_seo": "Boxes de anúncio de gravidez e convite a padrinhos",
-    "descricao_seo": "Caixas de madeira personalizadas com cartão impresso, sapatinhos e carta, para anunciar a gravidez e convidar os padrinhos."
+    "descricao_seo": "Caixas de madeira personalizadas com cartão impresso, sapatinhos e carta, para anunciar a gravidez e convidar os padrinhos.",
+    "ordem": 4
   },
   {
     "slug": "textil",
@@ -40,7 +44,8 @@
     "tecido": true,
     "texto": "Sweats e t-shirts com as fotografias dentro das letras, bolsas com o monograma. A fotografia é sua, ou a frase, ou o desenho.\n\nNós compomos, escolhemos o tipo de letra consigo e imprimimos em vinil que aguenta a máquina.",
     "titulo_seo": "Sweats, t-shirts e bolsas personalizadas",
-    "descricao_seo": "Sweats, t-shirts e bolsas personalizadas com fotografias, nomes e frases. Feitas à mão."
+    "descricao_seo": "Sweats, t-shirts e bolsas personalizadas com fotografias, nomes e frases. Feitas à mão.",
+    "ordem": 3
   },
   {
     "slug": "lembrancas",
@@ -49,6 +54,7 @@
     "resumo": "Ímãs e porta-chaves para casamentos e batizados.",
     "texto": "Para dar a quem foi. Porta-chaves de acrílico com a fotografia, ímãs com a data, sacos com o nome de cada convidado.\n\nFazemos as quantidades que a festa pedir, e ajudamos a escolher o que sobra bem numa mão.",
     "titulo_seo": "Lembranças de casamento e batizado personalizadas",
-    "descricao_seo": "Porta-chaves com fotografia, ímãs e lembranças personalizadas para casamentos e batizados. Nas quantidades que a festa pedir."
+    "descricao_seo": "Porta-chaves com fotografia, ímãs e lembranças personalizadas para casamentos e batizados. Nas quantidades que a festa pedir.",
+    "ordem": 5
   }
 ]

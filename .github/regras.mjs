@@ -215,12 +215,29 @@ export const BLOQUEADOS_DEFINICOES = ['tecnico'];
    (`texto`, `titulo_seo`, `descricao_seo`, das páginas de categoria que
    saíram em Agosto) ficam como estão — mudancasBloqueadas(). `tecido`: as
    peças são de tecido, e a ficha pede a composição (Regulamento (UE)
-   1007/2011). */
-export const CAMPOS_CATEGORIA = ['slug', 'nome', 'curto', 'resumo', 'tecido'];
-export const EDITAVEIS_CATEGORIA = ['nome', 'curto', 'resumo', 'tecido'];
-export const NOMES_CAMPOS_CATEGORIA = { nome: 'Nome da categoria', curto: 'Nome curto (filtro do catálogo)', resumo: 'Frase do cartão', tecido: 'Peças de tecido' };
+   1007/2011). `ordem`: ver porOrdemDoCatalogo(). */
+export const CAMPOS_CATEGORIA = ['slug', 'nome', 'curto', 'resumo', 'tecido', 'ordem'];
+export const EDITAVEIS_CATEGORIA = ['nome', 'curto', 'resumo', 'tecido', 'ordem'];
+export const NOMES_CAMPOS_CATEGORIA = { nome: 'Nome da categoria', curto: 'Nome curto (filtro do catálogo)', resumo: 'Frase do cartão', tecido: 'Peças de tecido', ordem: 'Lugar no catálogo' };
 /** A categoria é de peças de tecido (a ficha pede a composição). */
 export const eDeTecido = (c) => eObjecto(c) && c.tecido === true;
+/** A ORDEM DO CATÁLOGO, com os artigos todos juntos: por categoria, pela ordem
+ *  da lista delas; dentro de cada uma, pela posição e, com a mesma, pelo nome.
+ *  É a do catálogo, a dos artigos na página inicial, e a da lista do painel.
+ *
+ *  Até dezembro de 2026 mandava só a posição de cada artigo, e para juntar as
+ *  categorias no catálogo a dona escreveu-a à mão em quarenta (24 out 2026).
+ *  Os lugares que lhes deu lá, que não são os da página inicial e dos filtros,
+ *  ficaram na `ordem` de cada categoria, que passa à frente do lugar na lista.
+ *  Assim que arrastar uma no painel, a chave sai de todas, e a lista passa a
+ *  mandar em tudo.
+ *    → (a, b) => número, para o sort; de cada artigo lê { nome, ordem, categoria } */
+export function porOrdemDoCatalogo(categorias) {
+  const lugares = new Map((Array.isArray(categorias) ? categorias : []).filter(eObjecto).map((c, i) => [c.slug, Number.isInteger(c.ordem) ? c.ordem : i]));
+  const daCategoria = (x) => lugares.get(x?.categoria) ?? Number.MAX_SAFE_INTEGER;
+  /* O nome em texto: um artigo gravado sem ele não pára isto (as regras escondem-no). */
+  return (a, b) => daCategoria(a) - daCategoria(b) || (a.ordem ?? 999) - (b.ordem ?? 999) || String(a.nome ?? '').localeCompare(String(b.nome ?? ''), 'pt');
+}
 
 /* ------------------------------------------------------------------ */
 /* Limites                                                             */
