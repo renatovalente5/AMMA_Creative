@@ -62,11 +62,11 @@ condição para reclamar.
 
 ## Nota sobre artigos personalizados
 
-Vale a pena repetir aqui, porque é a origem da maior parte das dúvidas: **os
-artigos personalizados não têm direito de livre resolução** — os tais 14 dias para
-desistir da compra. É a alínea c) do n.º 1 do artigo 17.º do Decreto-Lei
-n.º 24/2014, e a razão é que uma peça feita com o nome de uma pessoa não pode ser
-vendida a mais ninguém.
+Vale a pena repetir aqui, porque é a origem da maior parte das dúvidas: **as peças
+feitas com o seu nome, um texto ou uma fotografia sua não têm os 14 dias para
+desistir da compra**. É a alínea c) do n.º 1 do artigo 17.º do Decreto-Lei
+n.º 24/2014, e a razão é que uma peça assim não pode ser vendida a mais ninguém.
+**Todas as outras têm os 14 dias.**
 
 **Isto não afasta nada do resto.** Se a peça vier com defeito, se não corresponder
 ao que aprovou na pré-visualização, ou se chegar danificada, tem os direitos

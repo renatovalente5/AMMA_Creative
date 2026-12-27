@@ -32,8 +32,8 @@
     "prazo": "Os nossos artigos demoram entre 2 e 3 dias úteis a produzir.",
     "inicio_categorias_linha": "O que fazemos",
     "inicio_categorias_titulo": "Escolha por onde começar",
-    "inicio_destaques_linha": "Os mais pedidos",
-    "inicio_destaques_titulo": "O que mais sai por aqui",
+    "inicio_destaques_linha": "Em destaque",
+    "inicio_destaques_titulo": "Algumas das nossas peças",
     "inicio_quem_linha": "Quem somos",
     "encomendar_linha": "Sem carrinho",
     "encomendar_titulo": "Como se encomenda",
@@ -91,7 +91,7 @@
     },
     {
       "titulo": "Posso devolver?",
-      "texto": "Peças personalizadas não têm direito de livre resolução — é a lei (Decreto-Lei 24/2014, artigo 17.º), porque uma peça feita com o nome de alguém não se pode vender a mais ninguém. O que fazemos, e fazemos sempre, é mostrar-lhe a pré-visualização antes de produzir. Se a peça vier com defeito ou não corresponder ao aprovado, resolvemos sem discussão. Está explicado nos termos e condições."
+      "texto": "Sim, nos 14 dias depois de a receber, se a peça não for personalizada. Uma peça feita com o seu nome, uma frase ou uma fotografia sua não se pode vender a mais ninguém, e por isso não tem esse prazo (Decreto-Lei 24/2014, artigo 17.º). Antes de a produzir, mostramos-lhe sempre a pré-visualização. Se a peça vier com defeito ou não corresponder ao aprovado, resolvemos sem discussão. Está explicado nos termos e condições."
     },
     {
       "titulo": "Fazem coisas que não estão no site?",

@@ -27,7 +27,8 @@ import { OCASIOES, eDeTecido } from '../.github/regras.mjs';
    das fichas de produto. Não se edita aqui: actualiza-se com o instalar.mjs. */
 import {
   VERSAO as LEGAL_VERSAO, livroReclamacoes, livroCss, validarNif, verificarIdentificacao, verificarProduto,
-  destinatariosHtml, direitosHtml, DIREITOS, CNPD_URL, prazos, FRASE_REPOSITORIO_PUBLICO, FRASE_FOTOGRAFIAS, FRASE_PAGINA_META,
+  destinatariosHtml, direitosHtml, DIREITOS, CNPD_URL, prazos, FRASE_REPOSITORIO_PUBLICO, FRASE_FOTOGRAFIAS, frasePaginaMeta,
+  LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, formularioLivreResolucao, avisoDe,
 } from '../legal-comum/index.mjs';
 import { assinatura } from './assinatura-r-digital.mjs';
 
@@ -295,7 +296,12 @@ const textoDe = (v) => (typeof v === 'string' ? v.trim() : '');
 const NIF_REAL = validarNif(textoDe(def.empresa.nif)) ? textoDe(def.empresa.nif) : '';
 const TITULAR_REAL = VALOR_DE_ESPERA.test(textoDe(def.empresa.denominacao_social)) ? '' : textoDe(def.empresa.denominacao_social);
 const EMAIL_REAL = /^[^\s@:]+@[^\s@]+\.[^\s@]{2,}$/.test(textoDe(def.contactos.email)) ? textoDe(def.contactos.email) : '';
-const MORADA_COMPLETA = [def.local.morada, `${def.local.codigo_postal} ${def.local.localidade}`, def.local.concelho].filter(Boolean).join(', ');
+/* Sem repetir a localidade: enquanto a rua não chega, a morada nos dados é só «Porto», e saía «Porto, 4000 Porto, Porto». */
+const MORADA_COMPLETA = [
+  textoDe(def.local.morada) !== textoDe(def.local.localidade) ? textoDe(def.local.morada) : '',
+  `${textoDe(def.local.codigo_postal)} ${textoDe(def.local.localidade)}`.trim(),
+  textoDe(def.local.concelho) !== textoDe(def.local.localidade) ? textoDe(def.local.concelho) : '',
+].filter(Boolean).join(', ');
 
 /* O LIVRO DE RECLAMAÇÕES (legal-comum, variante DISCRETA). A lei (DL
    156/2005, art. 5.º-B) pede o acesso à plataforma «em local visível e de
@@ -946,9 +952,15 @@ function infoProduto(p) {
   if (textoDe(p.composicao)) linhas.push(['Composição', esc(textoDe(p.composicao))]);
   const fab = [textoDe(f.nome) ? esc(textoDe(f.nome)) : '', textoDe(f.morada) ? esc(textoDe(f.morada)) : '',
     textoDe(f.email) ? `<a href="mailto:${esc(textoDe(f.email))}">${esc(textoDe(f.email))}</a>` : ''].filter(Boolean);
+  /* QUEM FAZ (Reg. (UE) 2023/988, art. 19.º): o fabricante que a loja escreveu no artigo ou, nos que ela faz, a loja, com a
+     morada e o email que houver nos dados. */
   if (fab.length) linhas.push(['Fabricante', fab.join(' · ')]);
+  else linhas.push(['Feito por', [esc(def.empresa.nome_comercial), esc(MORADA_COMPLETA), EMAIL_REAL ? `<a href="mailto:${esc(EMAIL_REAL)}">${esc(EMAIL_REAL)}</a>` : ''].filter(Boolean).join(' · ')]);
   if (textoDe(p.referencia)) linhas.push(['Referência', esc(textoDe(p.referencia))]);
-  if (lista(p.avisos).length) linhas.push(['Avisos de segurança', `<ul>${lista(p.avisos).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`]);
+  /* Os avisos que a loja escreveu ou, sem eles, os do que o artigo diz que leva (uma vela, um íman). */
+  const queLeva = [p.nome, p.resumo, p.texto].map(textoDe).join(' ');
+  const avisos = lista(p.avisos).length ? lista(p.avisos) : [/\bvelas?\b/i.test(queLeva) && avisoDe('vela'), /(^|[^\p{L}])(íman|ímanes|iman|imans)(?![\p{L}])/iu.test(queLeva) && avisoDe('iman')].filter(Boolean);
+  if (avisos.length) linhas.push(['Avisos de segurança', `<ul>${avisos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`]);
   if (lista(p.perigos).length) linhas.push(['Tipos de perigo', `<ul>${lista(p.perigos).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`]);
   if (!linhas.length) return '';
   return `<div class="bloco info-produto">
@@ -1047,6 +1059,7 @@ function paginaProduto(p) {
         <ul class="person" style="margin-top:1.4rem">
           <li>${ic.caixa}<span>${esc(/acima de/i.test(def.textos.portes) && !/à parte/i.test(def.textos.portes)
             ? `Envio à parte — ${def.textos.portes.charAt(0).toLowerCase()}${def.textos.portes.slice(1)}` : def.textos.portes)}</span></li>
+          <li>${ic.check}<span>14 dias para desistir, menos nas peças feitas com o seu nome, frase ou fotografia. <a href="${u('termos/')}#desistir">Saber mais</a></span></li>
           ${textoOpcional('ficha_previa') ? `<li>${ic.relogio}<span>${esc(textoOpcional('ficha_previa'))}</span></li>` : ''}
           ${textoOpcional('ficha_feito') ? `<li>${ic.agulha}<span>${esc(textoOpcional('ficha_feito'))}</span></li>` : ''}
         </ul>
@@ -1691,7 +1704,7 @@ function main() {
       prazo_registos: prazos.registosTecnicos.texto,
       frase_repositorio: FRASE_REPOSITORIO_PUBLICO,
       frase_fotografias: FRASE_FOTOGRAFIAS,
-      frase_meta: FRASE_PAGINA_META,
+      frase_meta: frasePaginaMeta({ instagram: true }),
     };
     /* Linha a linha. Um marcador com «?» ({{email?}}, {{telefone?}}) é
        OPCIONAL: sem valor, a LINHA inteira sai (é uma linha de lista, «- **Email:**
@@ -1719,7 +1732,10 @@ function main() {
        e o prazo de um mês. Sem email não há direitosHtml(): fica a lista dos
        direitos da biblioteca com os contactos de sempre. */
     const BLOCOS = {
-      destinatarios: destinatariosHtml({ alojamento: 'cloudflare', dns: 'cloudflare', email: 'google', whatsapp: true, instagram: true }, { formato: 'lista' }),
+      destinatarios: destinatariosHtml({ alojamento: 'cloudflare', dns: 'cloudflare', email: 'google', whatsapp: true, instagram: true, manutencao: { nome: 'R-Digital' } }, { formato: 'lista' }),
+      /* Os 14 dias (DL 24/2014, arts. 10.º a 17.º), da biblioteca: o que tem, o que não tem e o formulário. */
+      livre_resolucao: `<p id="desistir">${esc(LIVRE_RESOLUCAO)}</p>\n<p>${esc(SEM_LIVRE_RESOLUCAO_PERSONALIZADO)}</p>`,
+      formulario: `<pre class="formulario">${esc(EMAIL_REAL && TITULAR_REAL ? formularioLivreResolucao({ nome: TITULAR_REAL, morada: MORADA_COMPLETA, email: EMAIL_REAL }) : FORMULARIO_LIVRE_RESOLUCAO.replace(/\[nome, endereço[^\]]*\]/, () => [def.empresa.nome_comercial, MORADA_COMPLETA, EMAIL_REAL].filter(Boolean).join(', ')))}</pre>`,
       direitos: EMAIL_REAL ? direitosHtml({ email: EMAIL_REAL }) : `<div class="direitos" lang="pt">
 <p>Pode exercer os seus direitos por mensagem, pelos contactos acima. Respondemos no prazo de um mês (RGPD, art. 12.º, n.º 3).</p>
 <ul>

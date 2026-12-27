@@ -791,6 +791,8 @@ main > .hero:first-child { margin-top: calc(-1 * var(--h-topo)); padding-top: va
 .texto li { margin-bottom: .4rem; }
 .texto a { color: var(--cacau); text-decoration: underline; text-underline-offset: 2px; }
 .texto strong { color: var(--tinta); }
+/* O formulário de livre resolução: a letra e as quebras do texto à volta, sem sair do ecrã. */
+.texto .formulario { font: inherit; color: var(--tinta-2); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 1.1rem; padding: 1rem 1.2rem; background: var(--creme); border-radius: 10px; }
 
 /* ---------------------------------------------------------- migalhas ------- */
 .migalhas { font-size: .84rem; color: var(--tinta-2); margin-bottom: 1.3rem; display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }

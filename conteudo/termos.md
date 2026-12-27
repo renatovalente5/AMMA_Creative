@@ -1,6 +1,6 @@
 ---
 titulo: Termos e condições
-descricao: Termos e condições da AMMA Creative — identificação, como funcionam as encomendas, preços, garantia legal e o que a lei diz sobre artigos personalizados.
+descricao: Termos e condições da AMMA Creative — identificação, como funcionam as encomendas, preços, os 14 dias para desistir e a garantia legal.
 ---
 
 ## Quem somos
@@ -23,8 +23,8 @@ deixa tudo escrito.
 
 ## Como se compra aqui
 
-Não há carrinho de compras nem pagamento neste site, e isso é intencional: cada
-artigo é feito por medida, e o preço depende do que se personaliza.
+Não há carrinho de compras nem pagamento neste site, e isso é intencional: quase
+tudo o que fazemos leva alguma coisa sua, e isso combina-se a falar.
 
 **As encomendas fazem-se a falar** — por WhatsApp, por mensagem no Instagram ou
 por email. Quando combinarmos o artigo, dizemos-lhe o preço final, o prazo e
@@ -56,16 +56,16 @@ quanto são antes de a encomenda ser confirmada. **{{portes}}.**
 2. Indicamos o preço final e o prazo.
 3. Enviamos uma **pré-visualização** do que vai ser produzido.
 4. Só produzimos depois de a aprovar.
-5. Combinamos a entrega ou o envio.
+5. Combinamos a entrega ou o envio. Sem outra data combinada, entregamos no
+   máximo em 30 dias.
+6. Fica tudo escrito na conversa, com a ligação para estas condições: guarde-a.
 
 O passo 3 não é um extra — é a forma de ninguém receber uma peça com um nome mal
 escrito. Confirme com atenção: **é a partir da sua aprovação que a peça é feita.**
 
-## Artigos personalizados: não há direito de livre resolução
+## Desistir da compra: 14 dias
 
-Nas compras a distância existe normalmente um prazo de 14 dias para desistir da
-compra. **Esse direito não se aplica a artigos personalizados**, por
-determinação da alínea c) do n.º 1 do artigo 17.º do Decreto-Lei n.º 24/2014.
+{{{livre_resolucao}}}
 
 A razão é simples: uma peça feita com o nome de uma pessoa, ou com a fotografia
 da família de alguém, não pode ser vendida a mais ninguém.
@@ -73,6 +73,10 @@ da família de alguém, não pode ser vendida a mais ninguém.
 **O que isto não afasta:** se a peça vier com defeito, se não corresponder ao que
 aprovou, ou se chegar danificada, tem todos os direitos que a lei lhe dá — e nós
 resolvemos. Fale connosco e trocamos, refazemos ou devolvemos o valor.
+
+Pode desistir por mensagem ou por email. Se preferir, use este formulário:
+
+{{{formulario}}}
 
 ## Garantia legal de conformidade
 
@@ -89,11 +93,9 @@ Para exercer a garantia, fale connosco pelos contactos acima.
 
 ## O que nos manda
 
-Se nos enviar fotografias para personalizar uma peça, **garanta que tem direito a
-usá-las**. Não produzimos artigos com marcas registadas, logótipos de clubes,
-personagens ou imagens de terceiros sem autorização — não é preciosismo nosso, é
-o que a lei da propriedade intelectual determina, e a responsabilidade seria
-partilhada.
+Se nos enviar fotografias, desenhos ou marcas para personalizar uma peça,
+**garanta que tem direito a usá-los**: a lei da propriedade intelectual
+protege-os.
 
 As fotografias que nos manda servem só para fazer a sua peça. Ver a
 [política de privacidade](privacidade/).
@@ -110,9 +112,8 @@ em regra, o da zona onde mora: a lista está em
 
 ## Conteúdo do site
 
-As fotografias e os textos deste site são nossos. Os artigos que fazemos são
-peças únicas, e o trabalho de composição de cada uma também é nosso — agradecemos
-que não sejam reproduzidos sem autorização.
+As fotografias, os textos e os desenhos deste site não podem ser copiados nem
+usados sem a nossa autorização.
 
 ## Lei aplicável
 
@@ -121,4 +122,4 @@ prejuízo do direito de recorrer à resolução alternativa de litígios.
 
 ---
 
-*Última atualização: 22 de novembro de 2026.*
+*Última atualização: 27 de dezembro de 2026.*
