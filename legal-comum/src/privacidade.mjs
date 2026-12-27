@@ -204,6 +204,9 @@ const FINALIDADES = {
   envioEmails: {
     resend: ['resend', 'envio dos emails automáticos (confirmações e avisos)'],
   },
+  encomendas: {
+    cloudflare: ['cloudflare', 'guardar as encomendas feitas no site e enviar os emails delas'],
+  },
   pagamentos: {
     stripe: ['stripe', 'pagamentos online (os dados de pagamento vão diretamente para a Stripe)'],
     ifthenpay: ['ifthenpay', 'referências Multibanco e pedidos MB WAY'],
@@ -219,6 +222,20 @@ const FINALIDADES = {
     cloudflare: ['cloudflare', 'estatísticas agregadas de utilização (Web Analytics), sem cookies'],
   },
 };
+
+/**
+ * De quem é a caixa de correio, pelo endereço: para as lojas em que o email se muda no painel. Num domínio próprio não se
+ * adivinha (null): diz-se à mão.
+ * @param {string} email
+ * @returns {'google'|'microsoft'|'sapo'|null}
+ */
+export function correioDe(email) {
+  const dominio = String(email ?? '').trim().toLowerCase().split('@')[1] || '';
+  if (/^(gmail|googlemail)\.com$/.test(dominio)) return 'google';
+  if (/^(hotmail|outlook|live|msn)\.(com|pt|com\.pt)$/.test(dominio)) return 'microsoft';
+  if (dominio === 'sapo.pt') return 'sapo';
+  return null;
+}
 
 const META = {
   whatsapp: 'conversas pelo WhatsApp (o seu número e as mensagens)',
@@ -252,6 +269,7 @@ function entradaDesconhecida(chave, valor, finalidade) {
  * @param {boolean} [config.instagram]
  * @param {boolean} [config.facebookPage]
  * @param {'resend'|null} [config.envioEmails]
+ * @param {'cloudflare'|null} [config.encomendas] a loja guarda as encomendas e envia os emails delas num Worker da Cloudflare
  * @param {('stripe'|'ifthenpay'|'mbway-manual')[]|string|null} [config.pagamentos]
  * @param {'ctt'|'transportadora'|null} [config.entregas] quem leva as encomendas a casa: os CTT, ou outra transportadora
  * @param {string} [config.transportadoraNome] o nome dela, com entregas = 'transportadora'
@@ -299,6 +317,7 @@ export function destinatarios(config = {}) {
   porTabela('email', config.email);
   porTabela('mapas', config.mapas);
   porTabela('envioEmails', config.envioEmails);
+  porTabela('encomendas', config.encomendas);
   const pagamentos = Array.isArray(config.pagamentos) ? config.pagamentos : config.pagamentos ? [config.pagamentos] : [];
   for (const p of pagamentos) porTabela('pagamentos', p);
   porTabela('entregas', config.entregas);
@@ -385,7 +404,7 @@ export function fraseFormularioHtml({ urlPolitica, meses, finalidade = 'responde
 }
 
 export const FRASE_FOTOGRAFIAS =
-  'Publicamos fotografias de clientes e dos seus pedidos só com autorização escrita, dada para este fim; pode retirá-la a qualquer momento por email.';
+  'Se aparecer numa fotografia do site ou das nossas redes e quiser que a tiremos, escreva-nos.';
 
 /**
  * Página de Facebook ou perfil de Instagram: corresponsabilidade pelas estatísticas («Page Insights»). Diz só o que o
@@ -421,7 +440,7 @@ export function fraseVideovigilancia({ responsavel, dias = 30 } = {}) {
 export const FRASE_VIDEOVIGILANCIA = fraseVideovigilancia();
 
 export const FRASE_REPOSITORIO_PUBLICO =
-  'Os ficheiros deste site estão num repositório público (GitHub), e o histórico desse repositório guarda as versões anteriores das páginas. Por isso só publicamos nomes ou fotografias de clientes com autorização, e o que nos envia por formulário ou email nunca entra no repositório.';
+  'Os ficheiros deste site estão num repositório público (GitHub), e o histórico desse repositório guarda as versões anteriores das páginas. As mensagens que nos envia não entram nesse repositório. Se vir no site o seu nome ou uma fotografia sua e quiser que os tiremos, escreva-nos.';
 
 /** Os direitos (RGPD, arts. 15.º a 22.º), o prazo de um mês (art. 12.º, n.º 3) e a reclamação à CNPD (art. 77.º). */
 export const DIREITOS = Object.freeze([
@@ -461,7 +480,7 @@ export function direitosHtml({ email, classe = 'direitos' }) {
  */
 export const prazos = Object.freeze({
   pedidosDeContacto: { texto: 'Pedidos de contacto e orçamentos: enquanto fizerem falta para responder e tratar do pedido.' },
-  encomendas: { anos: 10, texto: 'Encomendas e faturas: 10 anos, por obrigação fiscal (CIVA, art. 52.º).' },
+  encomendas: { anos: 10, texto: 'Encomendas: o tempo que a lei obriga; as faturas ficam 10 anos (CIVA, art. 52.º).' },
   registosTecnicos: { dias: 90, texto: 'Registos técnicos de acesso ao site: 90 dias.' },
 });
 

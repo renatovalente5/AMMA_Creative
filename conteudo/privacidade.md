@@ -53,10 +53,9 @@ ninguém para fins comerciais.
 
 ## As suas fotografias
 
-Se nos enviar fotografias para uma peça, elas servem **só para fazer essa peça**.
+Se nos enviar fotografias para uma peça, usamo-las para fazer essa peça.
 
-{{frase_fotografias}} Um «não» é uma resposta completa, que não afeta a
-encomenda.
+{{frase_fotografias}} Isso não afeta a encomenda.
 
 Chegam-nos na conversa da encomenda e ficam guardadas com ela, pelo mesmo prazo:
 três anos, enquanto durar a garantia (ver «Quanto tempo guardamos»).
