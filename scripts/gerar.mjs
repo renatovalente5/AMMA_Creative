@@ -156,12 +156,13 @@ const arrobaInstagram = () => { const m = String(def.contactos.instagram ?? '').
    só depois se abre a tag, senão o campo passava a aceitar HTML. */
 const comRealce = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
-/* Impressão digital do ficheiro no endereço, para o browser não servir CSS
-   velho depois de uma publicação. */
-function versao(rel) {
+/* Impressão digital do ficheiro no endereço, para o browser não servir CSS (ou
+   o ícone) velho depois de uma publicação. `morada`: onde ele fica no site,
+   quando não é no mesmo sítio. */
+function versao(rel, morada = rel) {
   const f = join(RAIZ, rel);
-  if (!existsSync(f)) return u(rel);
-  return `${u(rel)}?v=${createHash('sha1').update(readFileSync(f)).digest('hex').slice(0, 8)}`;
+  if (!existsSync(f)) return u(morada);
+  return `${u(morada)}?v=${createHash('sha1').update(readFileSync(f)).digest('hex').slice(0, 8)}`;
 }
 
 /* --------------------------------------------------------------- fotografias */
@@ -489,13 +490,13 @@ ${naoIndexar ? '<meta name="robots" content="noindex, nofollow">\n' : (foraDoGoo
 
 <!-- O ÍCONE NO GOOGLE (o Renato, 23 out 2026: «inclusive a imagem que aparece
      no Google»): o Google quer um quadrado com lado múltiplo de 48 px, e lê o
-     /favicon.ico; o SVG fica para os browsers que o preferem. Feitos do
-     favicon.svg (o quadrado cacau com o «A»). -->
-<link rel="icon" href="${u('favicon.ico')}" sizes="48x48">
-<link rel="icon" href="${u('assets/img/favicon-96.png')}" sizes="96x96" type="image/png">
-<link rel="icon" href="${u('assets/img/favicon-192.png')}" sizes="192x192" type="image/png">
-<link rel="icon" href="${u('assets/img/favicon.svg')}" type="image/svg+xml">
-<link rel="apple-touch-icon" href="${u('assets/img/apple-touch-icon.png')}">
+     /favicon.ico; o SVG fica para os browsers que o preferem. O «A» é o do
+     logótipo dela (_fonte/logo-a.svg): o nome inteiro não se lê a 16 px. -->
+<link rel="icon" href="${versao('assets/img/favicon.ico', 'favicon.ico')}" sizes="48x48">
+<link rel="icon" href="${versao('assets/img/favicon-96.png')}" sizes="96x96" type="image/png">
+<link rel="icon" href="${versao('assets/img/favicon-192.png')}" sizes="192x192" type="image/png">
+<link rel="icon" href="${versao('assets/img/favicon.svg')}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${versao('assets/img/apple-touch-icon.png')}">
 <!-- As fontes são pré-carregadas porque são o primeiro texto que se vê. Sem
      isto há um lampejo com a fonte do sistema; o «font-display: swap» garante
      que o texto nunca fica invisível à espera. -->
