@@ -38,6 +38,13 @@ on:
 
 permissions: {}
 
+# O INTERRUPTOR DO SITE. «sim»: ammacreative.pt mostra só a página de em-pausa/, e o site inteiro vai para
+# a pré-visualização (Worker amma-creative-previa, em workers.dev, fora das pesquisas), onde a dona vê o
+# que muda no painel. «nao»: o site volta ao domínio na publicação seguinte. Em pausa desde 31 dez 2026,
+# a pedido da cliente, para mudar umas coisas. Ver scripts/em-pausa.sh.
+env:
+  EM_PAUSA: 'sim'
+
 # Uma publicação de cada vez. Se a cliente gravar três artigos seguidos, só o
 # último build interessa — os anteriores são cancelados em vez de ficarem em fila.
 concurrency:
@@ -49,6 +56,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      em_pausa: ${{ steps.pausa.outputs.ligada }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -279,6 +288,23 @@ jobs:
       - name: Preparar para a Cloudflare
         run: bash scripts/preparar-cloudflare.sh _site
 
+      - name: Pôr o site em pausa
+        id: pausa
+        if: env.EM_PAUSA == 'sim'
+        run: |
+          bash scripts/em-pausa.sh _site _previa
+          tar -czf previa.tgz -C _previa .
+          echo "ligada=sim" >> "$GITHUB_OUTPUT"
+
+      - name: Guardar a pré-visualização
+        if: steps.pausa.outputs.ligada == 'sim'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: previa
+          path: previa.tgz
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Embrulhar o site
         run: tar -czf site.tgz -C _site .
 
@@ -345,6 +371,52 @@ jobs:
           echo "ok: $(find _site -type f | wc -l | tr -d ' ') ficheiros"
 
       - name: Publicar na Cloudflare
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.145.0'
+          command: deploy --config wrangler.json
+
+  # Só com o site em pausa: o site inteiro na pré-visualização. Sem rota, para nunca tocar no domínio.
+  previa:
+    needs: construir
+    if: needs.construir.outputs.em_pausa == 'sim'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Buscar a pré-visualização
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: previa
+
+      - name: Preparar a pré-visualização
+        run: |
+          set -euo pipefail
+          test "$(ls -A)" = "previa.tgz" || { echo "o artefacto traz mais do que o previa.tgz: $(ls -A | tr '\n' ' ')"; exit 1; }
+          tar -tzf previa.tgz > nomes.txt
+          tar -tvzf previa.tgz > tipos.txt
+          if grep -Eq '(^/|(^|/)\.\.(/|$))' nomes.txt; then echo "caminhos proibidos no embrulho"; exit 1; fi
+          if grep -Evq '^[-d]' tipos.txt; then echo "ligações ou ficheiros especiais no embrulho"; exit 1; fi
+          rm nomes.txt tipos.txt
+          mkdir _site && tar -xzf previa.tgz -C _site && rm previa.tgz
+          test -f _site/index.html || { echo "FALTA _site/index.html"; exit 1; }
+          grep -q 'X-Robots-Tag: noindex' _site/_headers || { echo "a pré-visualização tem de ficar fora das pesquisas"; exit 1; }
+          cat > wrangler.json <<JSON
+          {
+            "name": "amma-creative-previa",
+            "compatibility_date": "2026-12-01",
+            "assets": { "directory": "./_site", "html_handling": "none", "not_found_handling": "404-page" },
+            "workers_dev": true,
+            "preview_urls": false
+          }
+          JSON
+
+      - name: Publicar a pré-visualização
         uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
